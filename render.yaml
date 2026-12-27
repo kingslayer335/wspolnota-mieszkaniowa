@@ -7,7 +7,12 @@ services:
     dockerfilePath: ./commonwealth/Dockerfile
     dockerContext: ./commonwealth
     envVars:
-      - key: DB_URL # adres bazy z Neona, wpisywany ręcznie
+      # dane bazy z Neona, wpisywane ręcznie, DB_URL bez loginu i hasła
+      - key: DB_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: DB_PASSWORD
         sync: false
       - key: JWT_SECRET
         generateValue: true
@@ -16,10 +21,10 @@ services:
       - key: RESIDENT_PASSWORD
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://bursztynowe-tarasy.onrender.com
+        value: https://zarzadzanie-wspolnota.onrender.com
 
   - type: web
-    name: bursztynowe-tarasy
+    name: zarzadzanie-wspolnota
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
