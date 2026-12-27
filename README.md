@@ -1,4 +1,4 @@
-# Bursztynowe Tarasy
+# Cyfrowe Zarządzanie Wspólnotą Mieszkaniową
 
 Aplikacja webowa do zarządzania wspólnotą mieszkaniową. Obejmuje ewidencję mieszkań i mieszkańców, obsługę zgłoszeń, rozliczanie opłat, udostępnianie dokumentów i powiadomienia. Dostęp do danych zależy od roli: administrator zarządza całą wspólnotą, a mieszkaniec widzi tylko dane, które go dotyczą.
 
