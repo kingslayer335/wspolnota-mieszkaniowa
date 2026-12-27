@@ -7,7 +7,8 @@ public enum IssueCategory {
     APARTMENT("Mieszkanie"),
     DOCUMENT("Dokumenty i umowy"),
     PAYMENT("Rozliczenia i płatności"),
-    OTHER("Inne");
+    OTHER("Inne"),
+    ANNOUNCEMENT("Ogłoszenie");
 
     private final String label;
 

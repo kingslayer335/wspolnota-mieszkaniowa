@@ -25,7 +25,7 @@ export class DashboardPage implements OnInit {
 
   stats = computed(() => [
     { label: 'Nieruchomości', value: this.apartmentService.apartments().length, link: '/apartments' },
-    { label: 'Aktywne zgłoszenia', value: this.issueService.issues().filter(i => i.status !== 'CLOSED').length, link: '/issues' },
+    { label: 'Aktywne zgłoszenia', value: this.issueService.issues().filter(i => i.status !== 'CLOSED' && i.category !== 'ANNOUNCEMENT').length, link: '/issues' },
     { label: 'Nieopłacone płatności', value: this.paymentService.payments().filter(p => p.status === 'NOT_PAID').length, link: '/payments' },
     { label: 'Nowe powiadomienia', value: this.notificationService.unreadCount(), link: '/notifications' }
   ]);

@@ -59,8 +59,12 @@ public class IssueService {
         }
         attachmentService.handleAttachments(issue, files);
         Issue savedIssue = issueRepository.save(issue);
-        notificationService.sendNotification(NotificationType.ISSUE_CREATE_ADMIN, savedIssue.getId());
-        notificationService.sendNotification(issue.getOwner().getId(), NotificationType.ISSUE_CREATE, savedIssue.getId());
+        if (issue.isAnnouncement()) {
+            notificationService.sendNotificationToAllUsers(savedIssue.getId(), NotificationType.ISSUE_ANNOUNCEMENT);
+        } else {
+            notificationService.sendNotification(NotificationType.ISSUE_CREATE_ADMIN, savedIssue.getId());
+            notificationService.sendNotification(issue.getOwner().getId(), NotificationType.ISSUE_CREATE, savedIssue.getId());
+        }
         return issueMapper.toIssueResponse(savedIssue);
     }
 
@@ -69,6 +73,9 @@ public class IssueService {
         Issue issue = findById(issueId);
         if (issue.getStatus() == IssueStatus.CLOSED) {
             throw new ConflictException("issue.already_closed");
+        }
+        if (issue.isAnnouncement()) {
+            throw new ConflictException("issue.announcement_reply");
         }
         User responder = userService.findUserByEmail(responderEmail);
         securityService.validateOwnershipByResource(responder, issue);
@@ -133,6 +140,9 @@ public class IssueService {
     // walidacje
 
     private void validateIssueRequirements(IssueRequest request, User user) {
+        if (request.category() == IssueCategory.ANNOUNCEMENT && !securityService.isAdmin(user)) {
+            throw new UnauthorizedException("sys.access_denied");
+        }
         if (request.relatedEntityId() != null && request.category() != IssueCategory.OTHER) {
             Ownable resource = switch (request.category()) {
                 case APARTMENT -> apartmentService.findById(request.relatedEntityId());
@@ -146,6 +156,9 @@ public class IssueService {
     }
 
     public void validateUserCreateIssueRestrictions(User user, IssueRequest request) {
+        if (securityService.isAdmin(user)) {
+            return;
+        }
         if (issueRepository.existsBySenderAndTitle(user, request.title())) {
             throw new ConflictException("issue.already_exists");
         }
@@ -203,7 +216,10 @@ public class IssueService {
     public IssueDetailsResponse getIssueWithReplies(Long issueId, String email) {
         User user = userService.findUserByEmail(email);
         Issue issue = findById(issueId);
-        securityService.validateOwnershipByResource(user, issue);
+        // ogłoszenie może przeczytać każdy
+        if (!issue.isAnnouncement()) {
+            securityService.validateOwnershipByResource(user, issue);
+        }
         updateReplyStatusIfLastReplySent(issue, user);
         return issueMapper.toIssueDetailsResponse(issueMapper.toIssueResponse(issue), mapList(issueReplyRepository.findByIssueOrderByReplyDateAsc(issue), issueMapper::toIssueReplyResponse));
     }

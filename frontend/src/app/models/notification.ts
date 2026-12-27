@@ -13,7 +13,8 @@ export type NotificationType =
   | 'DOCUMENT_DELETE'
   | 'PAYMENT_CREATE'
   | 'PAYMENT_REPORTED_ADMIN'
-  | 'PAYMENT_STATUS_CHANGE';
+  | 'PAYMENT_STATUS_CHANGE'
+  | 'ISSUE_ANNOUNCEMENT';
 export type NotificationStatus = 'SENT' | 'SEEN';
 
 export interface NotificationResponse {

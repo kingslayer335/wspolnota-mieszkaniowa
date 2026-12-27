@@ -4,25 +4,34 @@
     <input id="title" type="text" formControlName="title" placeholder="np. Cieknący kran w kuchni" class="input">
   </div>
 
-  <div class="field">
-    <label for="category" class="label">Kategoria</label>
-    <select id="category" formControlName="category" (change)="onCategoryChange()" class="input">
-      @for (category of categories; track category) {
-        <option [value]="category">{{ categoryLabels[category] }}</option>
-      }
-    </select>
-  </div>
+  @if (authService.isAdmin()) {
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" formControlName="toEveryone" class="size-4 accent-brand">
+      <span>Wyślij do wszystkich mieszkańców jako ogłoszenie</span>
+    </label>
+  }
 
-  @if (relatedOptions().length > 0) {
+  @if (!issueForm.controls.toEveryone.value) {
     <div class="field">
-      <label for="relatedEntityId" class="label">Czego dotyczy</label>
-      <select id="relatedEntityId" formControlName="relatedEntityId" class="input">
-        <option [ngValue]="null">Nie wybrano</option>
-        @for (option of relatedOptions(); track option.id) {
-          <option [ngValue]="option.id">{{ option.label }}</option>
+      <label for="category" class="label">Kategoria</label>
+      <select id="category" formControlName="category" (change)="onCategoryChange()" class="input">
+        @for (category of categories; track category) {
+          <option [value]="category">{{ categoryLabels[category] }}</option>
         }
       </select>
     </div>
+
+    @if (relatedOptions().length > 0) {
+      <div class="field">
+        <label for="relatedEntityId" class="label">Czego dotyczy</label>
+        <select id="relatedEntityId" formControlName="relatedEntityId" class="input">
+          <option [ngValue]="null">Nie wybrano</option>
+          @for (option of relatedOptions(); track option.id) {
+            <option [ngValue]="option.id">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    }
   }
 
   <div class="field">
@@ -46,7 +55,7 @@
   <div class="flex justify-end gap-3 pt-2">
     <button type="button" (click)="cancel.emit()" class="btn-secondary px-4">Anuluj</button>
     <button type="submit" [disabled]="issueForm.invalid || loading()" class="btn-primary">
-      {{ loading() ? 'Wysyłanie...' : 'Wyślij zgłoszenie' }}
+      {{ loading() ? 'Wysyłanie...' : (issueForm.controls.toEveryone.value ? 'Wyślij ogłoszenie' : 'Wyślij zgłoszenie') }}
     </button>
   </div>
 </form>

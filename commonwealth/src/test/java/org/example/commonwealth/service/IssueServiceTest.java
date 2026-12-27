@@ -51,6 +51,7 @@ class IssueServiceTest {
     private final User stranger = User.builder().id(3L).email("obcy@example.com").roles(Set.of(UserRole.ROLE_USER)).build();
 
     private final IssueRequest request = new IssueRequest("Cieknący kran", "Kapie od wczoraj", IssueCategory.OTHER, null, null);
+    private final IssueRequest announcement = new IssueRequest("Przerwa w dostawie wody", "Jutro od 9:00 do 12:00", IssueCategory.ANNOUNCEMENT, null, null);
     private final IssueReplyRequest replyRequest = new IssueReplyRequest("Hydraulik będzie jutro");
 
     @Test
@@ -106,6 +107,34 @@ class IssueServiceTest {
         issueService.updateStatus(10L, IssueStatus.CLOSED, admin.getEmail());
 
         verify(notificationService).sendNotification(sender.getId(), NotificationType.ISSUE_STATUS_CLOSED, 10L);
+    }
+
+    @Test
+    void announcementNotifiesAllResidents() {
+        when(userService.findUserByEmail(admin.getEmail())).thenReturn(admin);
+        when(issueMapper.toEntity(announcement)).thenReturn(new Issue());
+        when(issueRepository.save(any())).thenReturn(Issue.builder().id(10L).build());
+
+        issueService.createIssue(announcement, null, admin.getEmail());
+
+        verify(notificationService).sendNotificationToAllUsers(10L, NotificationType.ISSUE_ANNOUNCEMENT);
+    }
+
+    @Test
+    void residentCannotSendAnnouncement() {
+        when(userService.findUserByEmail(sender.getEmail())).thenReturn(sender);
+
+        assertThrows(UnauthorizedException.class, () -> issueService.createIssue(announcement, null, sender.getEmail()));
+        verify(issueRepository, never()).save(any());
+    }
+
+    @Test
+    void everyoneCanReadAnnouncementButNobodyCanReply() {
+        givenIssue(IssueStatus.NEW).setCategory(IssueCategory.ANNOUNCEMENT);
+        when(userService.findUserByEmail(stranger.getEmail())).thenReturn(stranger);
+
+        assertDoesNotThrow(() -> issueService.getIssueWithReplies(10L, stranger.getEmail()));
+        assertThrows(ConflictException.class, () -> issueService.replyToIssue(10L, replyRequest, null, stranger.getEmail()));
     }
 
     private Issue givenIssue(IssueStatus status) {

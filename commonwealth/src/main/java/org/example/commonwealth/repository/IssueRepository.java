@@ -18,7 +18,7 @@ public interface IssueRepository extends JpaRepository<Issue, Long> {
     List<Issue> findAllByOrderByIssueDateAsc();
     @Query("""
     SELECT i FROM Issue i
-    WHERE (:userId IS NULL OR i.sender.id = :userId OR :userId IS NULL OR i.recipient.id = :userId)
+    WHERE (:userId IS NULL OR i.sender.id = :userId OR i.recipient.id = :userId OR i.category = ANNOUNCEMENT)
       AND (:status IS NULL OR i.status = :status)
 """)
     List<Issue> findByOptionalSenderIdOrRecipientIdAndStatus(@Param("userId") Long userId,

@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ISSUE_CATEGORY_LABELS, IssueCategory, IssueRequest } from '@models/issue';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '@services/auth';
 import { ApartmentService } from '@services/apartment';
 import { DocumentService } from '@services/document';
 import { PaymentService } from '@services/payment';
@@ -15,6 +16,7 @@ import { PaymentService } from '@services/payment';
 })
 export class IssueForm implements OnInit {
   private fb = inject(FormBuilder).nonNullable;
+  public authService = inject(AuthService);
   private apartmentService = inject(ApartmentService);
   private documentService = inject(DocumentService);
   private paymentService = inject(PaymentService);
@@ -22,7 +24,8 @@ export class IssueForm implements OnInit {
   loading = input(false);
 
   categoryLabels = ISSUE_CATEGORY_LABELS;
-  categories = Object.keys(ISSUE_CATEGORY_LABELS) as IssueCategory[];
+  // ogłoszenie wybiera się polem "Wyślij do wszystkich", nie z listy kategorii
+  categories = (Object.keys(ISSUE_CATEGORY_LABELS) as IssueCategory[]).filter(c => c !== 'ANNOUNCEMENT');
 
   submitForm = output<{data: IssueRequest, files: File[]}>();
   cancel = output<void>();
@@ -33,6 +36,7 @@ export class IssueForm implements OnInit {
     category: ['OTHER' as IssueCategory],
     relatedEntityId: [null as number | null],
     recipientId: [null as number | null],
+    toEveryone: [false],
   });
 
   public selectedFiles = signal<File[]>([]);
@@ -84,8 +88,11 @@ export class IssueForm implements OnInit {
       return;
     }
 
+    const { toEveryone, ...issue } = this.issueForm.getRawValue();
+    const data = toEveryone ? { ...issue, category: 'ANNOUNCEMENT', relatedEntityId: null } : issue;
+
     this.submitForm.emit({
-      data: this.issueForm.getRawValue() as IssueRequest,
+      data: data as IssueRequest,
       files: this.selectedFiles()
     });
   }

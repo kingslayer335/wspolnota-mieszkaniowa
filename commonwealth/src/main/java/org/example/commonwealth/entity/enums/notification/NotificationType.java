@@ -24,7 +24,9 @@ public enum NotificationType {
     DOCUMENT_DELETE("Twój dokument został usunięty"),
     PAYMENT_CREATE("Masz nową płatność"),
     PAYMENT_REPORTED_ADMIN("Użytkownik zgłosił wpłatę"),
-    PAYMENT_STATUS_CHANGE("Status płatności został zmieniony");
+    PAYMENT_STATUS_CHANGE("Status płatności został zmieniony"),
+    // w bazie zapisuje się numer typu, więc nowe dopisujemy na końcu
+    ISSUE_ANNOUNCEMENT("Nowe ogłoszenie od administracji");
 
     private final String label;
 

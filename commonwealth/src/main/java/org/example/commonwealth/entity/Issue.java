@@ -71,6 +71,10 @@ public class Issue implements Attachable, Ownable, Receivable {
         this.attachments.remove(attachment);
     }
 
+    public boolean isAnnouncement() {
+        return category == IssueCategory.ANNOUNCEMENT;
+    }
+
     @Override
     public User getOwner() {
         return this.sender;
