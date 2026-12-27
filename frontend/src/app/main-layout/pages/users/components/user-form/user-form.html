@@ -1,0 +1,63 @@
+<form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="field">
+      <label for="name" class="label">Imię</label>
+      <input id="name" formControlName="name" type="text"
+             [class.border-danger]="errors()['name']"
+             class="input">
+      @if (errors()['name']; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="surname" class="label">Nazwisko</label>
+      <input id="surname" formControlName="surname" type="text"
+             [class.border-danger]="errors()['surname']"
+             class="input">
+      @if (errors()['surname']; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email" class="label">Email</label>
+    <input id="email" formControlName="email" type="email"
+           [class.border-danger]="errors()['email']"
+           class="input">
+    @if (errors()['email']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="phone" class="label">Telefon</label>
+    <input id="phone" formControlName="phone" type="tel"
+           [class.border-danger]="errors()['phone']"
+           class="input">
+    @if (errors()['phone']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="password" class="label">Hasło</label>
+    <input id="password" formControlName="password" type="password" autocomplete="new-password"
+           [class.border-danger]="errors()['password']"
+           class="input">
+    @if (errors()['password']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()"
+            class="btn-secondary px-4">
+      Anuluj
+    </button>
+    <button type="submit" [disabled]="loading()"
+            class="btn-primary">
+      {{ loading() ? 'Zapisywanie...' : 'Utwórz konto' }}
+    </button>
+  </div>
+</form>

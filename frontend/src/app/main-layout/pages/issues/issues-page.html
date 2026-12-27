@@ -1,0 +1,76 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Zgłoszenia</h1>
+      <p class="page-subtitle">Usterki, pytania i rozmowy z mieszkańcami</p>
+    </div>
+    <button (click)="openForm()" class="btn-primary">Nowe zgłoszenie</button>
+  </div>
+
+  @if (!showForm() && !selectedIssue()) {
+    @if (errorMessage()) {
+      <div class="alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+      </div>
+    }
+  }
+
+  <div class="tabs">
+    @for (option of filterOptions; track option.value) {
+      <button (click)="filterStatus(option.value)" class="tab" [class.tab-active]="selectedStatus() === option.value">{{ option.label }}</button>
+    }
+    <button (click)="toggleSortOrder()" class="tab ml-auto">
+      {{ sortOrder() === 'DESC' ? 'Od najnowszych' : 'Od najstarszych' }}
+    </button>
+  </div>
+
+  <div class="list">
+    @for (item of sortedIssues(); track item.id) {
+      <app-issue-card [issue]="item" (click)="onSelectIssue(item.id)" class="block"></app-issue-card>
+    } @empty {
+      <p class="empty">Brak zgłoszeń o tym statusie.</p>
+    }
+  </div>
+</div>
+
+<!-- MODAL: NOWE ZGŁOSZENIE -->
+@if (showForm()) {
+  <div class="modal-backdrop z-[60]">
+    <div class="modal max-w-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">Nowe zgłoszenie</h3>
+        <button (click)="showForm.set(false)" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <span>{{ errorMessage() }}</span>
+            <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+          </div>
+        }
+        <app-issue-form
+          [loading]="isSubmitting()"
+          (submitForm)="createIssue($event.data, $event.files)"
+          (cancel)="showForm.set(false)">
+        </app-issue-form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: DETALE ZGŁOSZENIA -->
+@if (selectedIssue(); as details) {
+  <div class="modal-backdrop z-50">
+    <div class="modal max-w-4xl h-[92vh]">
+      <app-issue-details
+        [data]="details"
+        [errorMessage]="errorMessage()"
+        (deleteIssue)="deleteIssue()"
+        (close)="closeDetails()"
+        (changeStatus)="changeStatus($event)"
+        (sendReply)="handleNewReply($event.data, $event.files)">
+      </app-issue-details>
+    </div>
+  </div>
+}

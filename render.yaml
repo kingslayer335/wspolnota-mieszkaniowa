@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: bursztynowe-tarasy-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./commonwealth/Dockerfile
+    dockerContext: ./commonwealth
+    envVars:
+      - key: DB_URL # adres bazy z Neona, wpisywany ręcznie
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: RESIDENT_PASSWORD
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://bursztynowe-tarasy.onrender.com
+
+  - type: web
+    name: bursztynowe-tarasy
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist/frontend/browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

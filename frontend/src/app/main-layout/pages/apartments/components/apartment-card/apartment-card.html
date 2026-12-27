@@ -1,0 +1,16 @@
+<div (click)="onCardClick()" class="panel p-2 h-full cursor-pointer hover:border-brand transition-colors">
+  <div class="plate">
+    <span class="plate-street">{{ apartment().street }}</span>
+    <span class="plate-number">{{ apartment().houseNumber }}</span>
+  </div>
+
+  <div class="p-3">
+    <p class="font-medium">
+      {{ apartment().apartmentNumber ? 'Lokal ' + apartment().apartmentNumber + ', ' : '' }}{{ apartment().m2 }} m²
+    </p>
+    <p class="text-sm text-muted">{{ apartment().postalCode }} {{ apartment().city }}</p>
+    <p class="text-sm text-muted">
+      {{ apartment().owner ? apartment().owner.name + ' ' + apartment().owner.surname : 'Brak właściciela' }}
+    </p>
+  </div>
+</div>

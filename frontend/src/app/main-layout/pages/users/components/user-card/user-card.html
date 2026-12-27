@@ -1,0 +1,16 @@
+<div class="flex items-center justify-between gap-4 px-5 py-4">
+  <div class="flex items-center gap-4 min-w-0">
+    <div class="w-10 h-10 shrink-0 rounded-full bg-brand-soft text-brand font-semibold flex items-center justify-center">
+      {{ user().name[0] }}{{ user().surname[0] }}
+    </div>
+    <div class="min-w-0">
+      <p class="font-medium truncate">{{ user().name }} {{ user().surname }}</p>
+      <p class="text-sm text-muted truncate">{{ user().email }}</p>
+    </div>
+  </div>
+  @if (isAdmin()) {
+    <span class="badge badge-blue">Administrator</span>
+  } @else {
+    <button (click)="remove.emit()" class="btn-danger">Usuń</button>
+  }
+</div>

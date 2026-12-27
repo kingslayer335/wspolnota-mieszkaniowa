@@ -1,0 +1,62 @@
+<div class="flex flex-col md:flex-row h-dvh">
+  <aside class="md:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-line flex flex-wrap md:flex-nowrap md:flex-col items-center md:items-stretch">
+
+    <a routerLink="/dashboard" class="flex items-center gap-3 px-4 py-3 md:px-6 md:py-6">
+      <span class="plate px-2.5! py-1! text-xl">B</span>
+      <span class="text-lg font-semibold leading-tight">Bursztynowe Tarasy</span>
+    </a>
+
+    <nav class="order-last md:order-none w-full md:flex-1 px-2 pb-2 md:px-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto">
+      <a routerLink="/apartments" routerLinkActive="active-link" class="nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Nieruchomości
+      </a>
+      <a routerLink="/issues" routerLinkActive="active-link" class="nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Zgłoszenia
+      </a>
+      <a routerLink="/documents" routerLinkActive="active-link" class="nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9l-6-6H7a2 2 0 00-2 2v14a2 2 0 002 2zM9 13h6m-6 4h6"/></svg>
+        Dokumenty
+      </a>
+      <a routerLink="/payments" routerLinkActive="active-link" class="nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h2m4 0h4M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>
+        Płatności
+      </a>
+      <a routerLink="/notifications" routerLinkActive="active-link" class="nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg>
+        Powiadomienia
+        @if (notificationService.unreadCount() > 0) {
+          <span class="ml-auto min-w-6 px-1.5 rounded-full bg-brand text-white text-sm text-center tabular-nums">{{ notificationService.unreadCount() }}</span>
+        }
+      </a>
+      @if (authService.isAdmin()) {
+        <a routerLink="/users" routerLinkActive="active-link" class="nav-link">
+          <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-1a4 4 0 00-5-3.9M9 11a4 4 0 100-8 4 4 0 000 8zm-7 9v-1a6 6 0 0114 0v1H2zM16 3.1a4 4 0 010 7.8"/></svg>
+          Użytkownicy
+        </a>
+      }
+    </nav>
+
+    @if (userService.currentUser(); as user) {
+      <div class="ml-auto md:ml-0 p-3 md:border-t border-line flex items-center gap-2">
+        <a routerLink="/settings" title="Ustawienia konta" class="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-md hover:bg-page">
+          <span class="w-9 h-9 shrink-0 rounded-full bg-brand-soft text-brand text-sm font-semibold flex items-center justify-center">{{ user.name[0] }}{{ user.surname[0] }}</span>
+          <span class="hidden md:block min-w-0">
+            <span class="block font-medium truncate">{{ user.name }} {{ user.surname }}</span>
+            <span class="block text-sm text-muted truncate">{{ user.roles.length === 2 ? 'Administrator' : 'Użytkownik' }}</span>
+          </span>
+        </a>
+        <button (click)="authService.logout()" title="Wyloguj się" aria-label="Wyloguj się" class="p-2 rounded-md text-muted hover:text-ink hover:bg-page cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4m0 0l4-4m-4 4h10"/>
+          </svg>
+        </button>
+      </div>
+    }
+  </aside>
+
+  <main class="flex-1 min-w-0 overflow-y-auto">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,52 @@
+<form [formGroup]="issueForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <div class="field">
+    <label for="title" class="label">Tytuł</label>
+    <input id="title" type="text" formControlName="title" placeholder="np. Cieknący kran w kuchni" class="input">
+  </div>
+
+  <div class="field">
+    <label for="category" class="label">Kategoria</label>
+    <select id="category" formControlName="category" (change)="onCategoryChange()" class="input">
+      @for (category of categories; track category) {
+        <option [value]="category">{{ categoryLabels[category] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (relatedOptions().length > 0) {
+    <div class="field">
+      <label for="relatedEntityId" class="label">Czego dotyczy</label>
+      <select id="relatedEntityId" formControlName="relatedEntityId" class="input">
+        <option [ngValue]="null">Nie wybrano</option>
+        @for (option of relatedOptions(); track option.id) {
+          <option [ngValue]="option.id">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="field">
+    <label for="description" class="label">Opis</label>
+    <textarea id="description" formControlName="description" rows="6" placeholder="Co się dzieje i od kiedy?" class="input resize-none"></textarea>
+  </div>
+
+  <div class="space-y-2">
+    <label class="file-drop">
+      <input type="file" multiple class="hidden" (change)="onFileSelected($event)">
+      <span>Kliknij, aby załączyć pliki</span>
+    </label>
+    @for (file of selectedFiles(); track $index) {
+      <div class="file-chip">
+        <span class="truncate">{{ file.name }}</span>
+        <button type="button" (click)="removeSelectedFile($index)" class="text-danger hover:underline cursor-pointer shrink-0">Usuń</button>
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()" class="btn-secondary px-4">Anuluj</button>
+    <button type="submit" [disabled]="issueForm.invalid || loading()" class="btn-primary">
+      {{ loading() ? 'Wysyłanie...' : 'Wyślij zgłoszenie' }}
+    </button>
+  </div>
+</form>

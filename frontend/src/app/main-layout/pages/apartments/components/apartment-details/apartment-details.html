@@ -1,0 +1,64 @@
+<div class="modal-header">
+  <h2 class="modal-title">Szczegóły mieszkania</h2>
+  <button (click)="close.emit()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+</div>
+
+<div class="modal-body space-y-6">
+  <div class="plate">
+    <span class="plate-street">{{ apartment().street }}</span>
+    <span class="plate-number">{{ apartment().houseNumber }}</span>
+  </div>
+
+  <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+    <div>
+      <dt class="text-sm text-muted">Lokal</dt>
+      <dd class="font-medium">{{ apartment().apartmentNumber || 'Brak numeru' }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Powierzchnia</dt>
+      <dd class="font-medium">{{ apartment().m2 }} m²</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Piętro</dt>
+      <dd class="font-medium">{{ apartment().floor === 0 ? 'Parter' : apartment().floor ?? 'Nie podano' }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Miejscowość</dt>
+      <dd class="font-medium">{{ apartment().postalCode }} {{ apartment().city }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Kraj</dt>
+      <dd class="font-medium">{{ apartment().country }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Dodano</dt>
+      <dd class="font-medium">{{ apartment().createdAt | date:'dd.MM.yyyy' }}</dd>
+    </div>
+  </dl>
+
+  <section>
+    <h3 class="section-title mb-2">Właściciel</h3>
+    @if (apartment().owner) {
+      <p class="font-medium">{{ apartment().owner.name }} {{ apartment().owner.surname }}</p>
+      <p class="text-sm text-muted">{{ apartment().owner.email }}</p>
+      @if (apartment().propertyOfOwnerSince) {
+        <p class="text-sm text-muted">Własność od dnia {{ apartment().propertyOfOwnerSince | date:'dd.MM.yyyy' }}</p>
+      }
+    } @else {
+      <p class="text-muted">To mieszkanie nie ma przypisanego właściciela.</p>
+    }
+  </section>
+
+  @if (apartment().attachments && apartment().attachments.length > 0) {
+    <section>
+      <h3 class="section-title mb-2">Zdjęcia i pliki</h3>
+      <app-attachment-gallery [attachments]="apartment().attachments" />
+    </section>
+  }
+
+  @if (isAdmin()) {
+    <div class="flex justify-end">
+      <button (click)="edit.emit()" class="btn-secondary">Edytuj</button>
+    </div>
+  }
+</div>

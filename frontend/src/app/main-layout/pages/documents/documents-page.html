@@ -1,0 +1,81 @@
+<div class="page">
+
+  <!-- HEADER STRONY -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dokumenty</h1>
+      <p class="page-subtitle">
+        {{ authService.isAdmin() ? 'Umowy, faktury i raporty lokatorów' : 'Twoje umowy, faktury i raporty' }}
+      </p>
+    </div>
+    @if (authService.isAdmin()) {
+      <button
+        (click)="openNewForm()"
+        class="btn-primary">
+        Nowy dokument
+      </button>
+    }
+  </div>
+
+  @if (!showForm()) {
+    @if (errorMessage()) {
+      <div class="alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+      </div>
+    }
+  }
+
+  <div class="tabs">
+    @for (option of filterOptions; track option.value) {
+      <button (click)="selectedType.set(option.value)" class="tab" [class.tab-active]="selectedType() === option.value">{{ option.label }}</button>
+    }
+  </div>
+
+  <div class="list">
+    @for (doc of filteredDocuments(); track doc.id) {
+      <app-document-card [document]="doc" (click)="selectedDocument.set(doc)" class="block"></app-document-card>
+    } @empty {
+      <p class="empty">Brak dokumentów do wyświetlenia.</p>
+    }
+  </div>
+</div>
+
+<!-- MODAL: FORMULARZ -->
+@if (showForm()) {
+  <div class="modal-backdrop z-[60]">
+    <div class="modal max-w-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ selectedDocument() ? 'Edycja dokumentu #' + selectedDocument()?.id : 'Nowy dokument' }}</h3>
+        <button (click)="closeAll()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <span>{{ errorMessage() }}</span>
+            <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+          </div>
+        }
+        <app-document-form
+          [document]="selectedDocument()"
+          [loading]="isSubmitting()"
+          (submitForm)="onFormSubmit($event)"
+          (cancel)="closeAll()">
+        </app-document-form>
+      </div>
+    </div>
+  </div>
+} @else if (selectedDocument(); as details) {
+  <!-- MODAL: DETALE -->
+  <div class="modal-backdrop z-50">
+    <div class="modal max-w-2xl">
+      <app-document-details
+        [document]="details"
+        [isAdmin]="authService.isAdmin()"
+        (edit)="showForm.set(true)"
+        (remove)="deleteDocument(details.id)"
+        (close)="closeAll()">
+      </app-document-details>
+    </div>
+  </div>
+}

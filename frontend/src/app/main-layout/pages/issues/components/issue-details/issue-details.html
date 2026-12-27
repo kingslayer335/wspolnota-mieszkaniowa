@@ -1,0 +1,80 @@
+<div class="flex flex-col h-full">
+  <div class="modal-header">
+    <div class="min-w-0">
+      <h2 class="modal-title break-words">{{ data().issue.title }}</h2>
+      <p class="text-sm text-muted">
+        {{ data().issue.sender.name }} {{ data().issue.sender.surname }}, {{ data().issue.issueDate | date:'dd.MM.yyyy HH:mm' }}
+      </p>
+    </div>
+    <button (click)="close.emit()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-6 space-y-6">
+    @if (data().issue.status === 'CLOSED') {
+      <p class="px-4 py-3 rounded-md bg-page text-muted">Zgłoszenie jest zamknięte, nie można już na nie odpowiadać.</p>
+    }
+
+    <p class="whitespace-pre-wrap max-w-prose">{{ data().issue.description }}</p>
+
+    @if (data().issue.attachments.length > 0) {
+      <app-attachment-gallery [attachments]="data().issue.attachments"></app-attachment-gallery>
+    }
+
+    <!-- AKCJE ADMINA -->
+    @if (authService.isAdmin()) {
+      <div class="flex gap-3">
+        @if (data().issue.status !== 'CLOSED') {
+          <button (click)="onChangeStatus('CLOSED')" class="btn-secondary">Zamknij zgłoszenie</button>
+        } @else {
+          <button (click)="onChangeStatus('IN_PROGRESS')" class="btn-secondary">Wznów zgłoszenie</button>
+        }
+        <button (click)="deleteIssue.emit()" class="btn-danger">Usuń</button>
+      </div>
+    }
+
+    <!-- ROZMOWA -->
+    <section class="space-y-4">
+      <h3 class="section-title">Odpowiedzi</h3>
+      @for (reply of data().replies; track reply.id) {
+        <div class="p-4 rounded-lg" [class]="reply.responder.roles.includes('ROLE_ADMIN') ? 'bg-brand-soft' : 'bg-page'">
+          <p class="text-sm mb-1">
+            <span class="font-semibold">{{ reply.responder.name }} {{ reply.responder.surname }}</span>
+            <span class="text-muted">{{ reply.responder.roles.includes('ROLE_ADMIN') ? ' (administrator)' : '' }}, {{ reply.replyDate | date:'dd.MM.yyyy HH:mm' }}</span>
+          </p>
+          <p class="whitespace-pre-wrap">{{ reply.message }}</p>
+          @if (reply.attachments.length > 0) {
+            <app-attachment-gallery [attachments]="reply.attachments" class="block mt-3"></app-attachment-gallery>
+          }
+        </div>
+      } @empty {
+        <p class="text-muted">Nikt jeszcze nie odpowiedział.</p>
+      }
+    </section>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="px-6 py-3 bg-danger-soft text-danger font-medium">{{ errorMessage() }}</p>
+  }
+
+  <!-- PANEL ODPOWIEDZI (UKRYTY JEŚLI CLOSED) -->
+  @if (data().issue.status !== 'CLOSED') {
+    <div class="p-4 border-t border-line space-y-3">
+      <textarea #replyInput aria-label="Treść odpowiedzi" placeholder="Napisz odpowiedź" rows="3" class="input resize-none"></textarea>
+
+      @for (file of selectedFiles(); track $index) {
+        <div class="file-chip">
+          <span class="truncate">{{ file.name }}</span>
+          <button (click)="removeFile($index)" class="text-danger hover:underline cursor-pointer shrink-0">Usuń</button>
+        </div>
+      }
+
+      <div class="flex justify-between items-center gap-3">
+        <label class="btn-secondary">
+          <input type="file" multiple class="hidden" (change)="onFileSelected($event)">
+          Załącz pliki
+        </label>
+        <button (click)="onReply(replyInput)" class="btn-primary">Wyślij</button>
+      </div>
+    </div>
+  }
+</div>

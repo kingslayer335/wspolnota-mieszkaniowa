@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Nieruchomości</h1>
+      <p class="page-subtitle">{{ authService.isAdmin() ? 'Wszystkie lokale we wspólnocie' : 'Twoje mieszkania' }}</p>
+    </div>
+    @if (authService.isAdmin()) {
+      <button (click)="showForm.set(true); selectedApartment.set(null)" class="btn-primary">Nowa nieruchomość</button>
+    }
+  </div>
+
+  @if (!showForm()) {
+    @if (errorMessage()) {
+      <div class="alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+      </div>
+    }
+  }
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    @for (item of apartmentService.apartments(); track item.id) {
+      <app-apartment-card [apartment]="item" (click)="onSelectApartment(item.id)"></app-apartment-card>
+    } @empty {
+      <p class="empty panel col-span-full">Brak mieszkań do wyświetlenia.</p>
+    }
+  </div>
+</div>
+
+<!-- MODAL: FORMULARZ -->
+@if (showForm()) {
+  <div class="modal-backdrop z-[60]">
+    <div class="modal max-w-2xl">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ selectedApartment() ? 'Edycja mieszkania' : 'Nowa nieruchomość' }}</h3>
+        <button (click)="showForm.set(false); selectedApartment.set(null)" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <span>{{ errorMessage() }}</span>
+            <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+          </div>
+        }
+        <app-apartment-form
+          [apartment]="selectedApartment()"
+          [loading]="isSubmitting()"
+          (submitForm)="onFormSubmit($event)"
+          (cancel)="showForm.set(false); selectedApartment.set(null)">
+        </app-apartment-form>
+      </div>
+    </div>
+  </div>
+} @else if (selectedApartment(); as details) {
+  <!-- MODAL: DETALE -->
+  <div class="modal-backdrop z-50">
+    <div class="modal max-w-2xl">
+      <app-apartment-details
+        [apartment]="details"
+        [isAdmin]="authService.isAdmin()"
+        (edit)="showForm.set(true)"
+        (close)="selectedApartment.set(null)">
+      </app-apartment-details>
+    </div>
+  </div>
+}

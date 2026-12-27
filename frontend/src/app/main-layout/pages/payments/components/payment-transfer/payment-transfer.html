@@ -1,0 +1,43 @@
+<div class="modal-header">
+  <h3 class="modal-title">Dane do przelewu</h3>
+  <button (click)="close.emit()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+</div>
+
+<div class="modal-body space-y-5">
+  <dl class="space-y-4">
+    <div>
+      <dt class="text-sm text-muted">Kwota</dt>
+      <dd class="text-xl font-semibold tabular-nums">{{ payment().amount | number:'1.2-2' }} zł</dd>
+    </div>
+    @if (payment().accountNumber) {
+      <div>
+        <dt class="text-sm text-muted">Odbiorca</dt>
+        <dd class="font-medium">{{ payment().recipientName }}</dd>
+      </div>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <dt class="text-sm text-muted">Numer konta</dt>
+          <dd class="font-medium tabular-nums">{{ formattedAccount() }}</dd>
+        </div>
+        <button (click)="copyAccount()" class="btn-secondary">{{ copied() ? 'Skopiowano' : 'Kopiuj' }}</button>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">Tytuł</dt>
+        <dd class="font-medium">{{ payment().name }}</dd>
+      </div>
+    } @else {
+      <p class="text-muted">Administrator nie podał jeszcze danych do przelewu.</p>
+    }
+    <div>
+      <dt class="text-sm text-muted">Termin</dt>
+      <dd class="font-medium">{{ payment().dueDate | date:'dd.MM.yyyy' }}</dd>
+    </div>
+  </dl>
+
+  <div class="flex justify-end gap-3">
+    <button (click)="close.emit()" class="btn-secondary px-4">Zamknij</button>
+    @if (payment().accountNumber) {
+      <button (click)="report.emit()" class="btn-primary">Zgłoś wpłatę</button>
+    }
+  </div>
+</div>

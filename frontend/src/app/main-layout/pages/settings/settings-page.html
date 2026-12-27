@@ -1,0 +1,93 @@
+<div class="page">
+
+  <!-- HEADER STRONY -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Ustawienia</h1>
+      <p class="page-subtitle">
+        {{ userService.currentUser()?.email }}
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert-error">
+      <span>{{ errorMessage() }}</span>
+      <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert-success">
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="panel p-6 space-y-5">
+      <h3 class="section-title">Dane konta</h3>
+      <div class="field">
+        <label for="name" class="label">Imię</label>
+        <input id="name" formControlName="name" type="text"
+               [class.border-danger]="fieldErrors()['name']"
+               class="input">
+        @if (fieldErrors()['name']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="surname" class="label">Nazwisko</label>
+        <input id="surname" formControlName="surname" type="text"
+               [class.border-danger]="fieldErrors()['surname']"
+               class="input">
+        @if (fieldErrors()['surname']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="phone" class="label">Telefon</label>
+        <input id="phone" formControlName="phone" type="tel"
+               [class.border-danger]="fieldErrors()['phone']"
+               class="input">
+        @if (fieldErrors()['phone']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
+      <button type="submit"
+              class="btn-primary">
+        Zapisz dane
+      </button>
+    </form>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="panel p-6 space-y-5">
+      <h3 class="section-title">Zmiana hasła</h3>
+      <div class="field">
+        <label for="oldPassword" class="label">Obecne hasło</label>
+        <input id="oldPassword" formControlName="oldPassword" type="password" autocomplete="current-password"
+               [class.border-danger]="fieldErrors()['oldPassword']"
+               class="input">
+        @if (fieldErrors()['oldPassword']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="newPassword" class="label">Nowe hasło</label>
+        <input id="newPassword" formControlName="newPassword" type="password" autocomplete="new-password"
+               [class.border-danger]="fieldErrors()['newPassword']"
+               class="input">
+        @if (fieldErrors()['newPassword']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="repeatPassword" class="label">Powtórz nowe hasło</label>
+        <input id="repeatPassword" formControlName="repeatPassword" type="password" autocomplete="new-password"
+               class="input">
+      </div>
+      <button type="submit"
+              class="btn-primary">
+        Zmień hasło
+      </button>
+    </form>
+  </div>
+</div>

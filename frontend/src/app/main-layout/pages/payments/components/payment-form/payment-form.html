@@ -1,0 +1,92 @@
+<form [formGroup]="paymentForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <div class="field">
+    <label for="name" class="label">Nazwa</label>
+    <input id="name" formControlName="name" type="text" placeholder="np. Czynsz za styczeń"
+           [class.border-danger]="errors()['name']"
+           class="input">
+    @if (errors()['name']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="apartmentId" class="label">Mieszkanie</label>
+    <select id="apartmentId" formControlName="apartmentId"
+            [class.border-danger]="errors()['apartmentId']"
+            class="input">
+      <option [ngValue]="null">Wybierz mieszkanie</option>
+      @for (apartment of apartments(); track apartment.id) {
+        <option [ngValue]="apartment.id">
+          {{ apartment.street }} {{ apartment.houseNumber }}{{ apartment.apartmentNumber ? '/' + apartment.apartmentNumber : '' }}, {{ apartment.city }} ({{ apartment.owner.name }} {{ apartment.owner.surname }})
+        </option>
+      }
+    </select>
+    @if (errors()['apartmentId']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="field">
+      <label for="amount" class="label">Kwota (zł)</label>
+      <input id="amount" formControlName="amount" type="number" step="0.01"
+             [class.border-danger]="errors()['amount']"
+             class="input">
+      @if (errors()['amount']; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div class="field">
+      <label for="dueDate" class="label">Termin płatności</label>
+      <input id="dueDate" formControlName="dueDate" type="date"
+             [class.border-danger]="errors()['dueDate']"
+             class="input">
+      @if (errors()['dueDate']; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="type" class="label">Rodzaj</label>
+    <select id="type" formControlName="type"
+            [class.border-danger]="errors()['type']"
+            class="input">
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeLabels[type] }}</option>
+      }
+    </select>
+  </div>
+
+  <h3 class="section-title pt-2">Dane do przelewu</h3>
+  <div class="field">
+    <label for="recipientName" class="label">Odbiorca</label>
+    <input id="recipientName" formControlName="recipientName" type="text" placeholder="np. Wspólnota Mieszkaniowa Złota 44"
+           [class.border-danger]="errors()['recipientName']"
+           class="input">
+    @if (errors()['recipientName']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="accountNumber" class="label">Numer konta</label>
+    <input id="accountNumber" formControlName="accountNumber" type="text" inputmode="numeric"
+           [class.border-danger]="errors()['accountNumber']"
+           class="input">
+    @if (errors()['accountNumber']; as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()"
+            class="btn-secondary px-4">
+      Anuluj
+    </button>
+    <button type="submit" [disabled]="loading()"
+            class="btn-primary">
+      {{ loading() ? 'Zapisywanie...' : payment() ? 'Zapisz zmiany' : 'Wystaw płatność' }}
+    </button>
+  </div>
+</form>

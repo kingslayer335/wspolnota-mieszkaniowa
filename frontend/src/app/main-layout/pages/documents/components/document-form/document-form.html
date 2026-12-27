@@ -1,0 +1,60 @@
+<form [formGroup]="documentForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <div class="field">
+    <label for="name" class="label">Nazwa</label>
+    <input id="name" formControlName="name" type="text"
+           [class.border-danger]="documentForm.controls.name.touched && documentForm.controls.name.invalid"
+           class="input">
+  </div>
+
+  <div class="field">
+    <label for="documentType" class="label">Typ dokumentu</label>
+    <select id="documentType" formControlName="documentType"
+            [class.border-danger]="documentForm.controls.documentType.touched && documentForm.controls.documentType.invalid"
+            class="input">
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeLabels[type] }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="userId" class="label">Właściciel dokumentu</label>
+    <select id="userId" formControlName="userId"
+            [class.border-danger]="documentForm.controls.userId.touched && documentForm.controls.userId.invalid"
+            class="input">
+      <option [ngValue]="null">Wybierz użytkownika</option>
+      @for (user of users(); track user.id) {
+        <option [ngValue]="user.id">{{ user.name }} {{ user.surname }} ({{ user.email }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="space-y-2">
+    <label class="file-drop">
+      <input type="file" multiple class="hidden" (change)="onFileSelected($event)">
+      <span>Kliknij aby załączyć pliki</span>
+    </label>
+    @if (filesError()) {
+      <p class="field-error">{{ filesError() }}</p>
+    }
+    @for (file of selectedFiles(); track $index) {
+      <div class="file-chip">
+        <span class="truncate">{{ file.name }}</span>
+        <button type="button" (click)="removeSelectedFile($index)" class="text-danger hover:underline cursor-pointer shrink-0">
+          Usuń
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()"
+            class="btn-secondary px-4">
+      Anuluj
+    </button>
+    <button type="submit" [disabled]="loading() || isLoadingFiles()"
+            class="btn-primary">
+      {{ loading() ? 'Zapisywanie...' : document() ? 'Zapisz zmiany' : 'Dodaj dokument' }}
+    </button>
+  </div>
+</form>

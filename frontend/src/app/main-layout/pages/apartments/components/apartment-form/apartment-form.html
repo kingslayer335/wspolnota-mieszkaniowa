@@ -1,0 +1,90 @@
+<form [formGroup]="apartmentForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <h3 class="section-title">Adres</h3>
+  <div class="field">
+    <label for="street" class="label">Ulica</label>
+    <input id="street" formControlName="street" type="text"
+           [class.border-danger]="apartmentForm.controls['street'].touched && apartmentForm.controls['street'].invalid"
+           class="input">
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="field">
+      <label for="houseNumber" class="label">Numer budynku</label>
+      <input id="houseNumber" formControlName="houseNumber" type="text"
+             [class.border-danger]="apartmentForm.controls['houseNumber'].touched && apartmentForm.controls['houseNumber'].invalid"
+             class="input">
+    </div>
+    <div class="field">
+      <label for="apartmentNumber" class="label">Numer lokalu (opcjonalnie)</label>
+      <input id="apartmentNumber" formControlName="apartmentNumber" type="text"
+             class="input">
+    </div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="field">
+      <label for="postalCode" class="label">Kod pocztowy</label>
+      <input id="postalCode" formControlName="postalCode" type="text" placeholder="00-000"
+             [class.border-danger]="apartmentForm.controls['postalCode'].touched && apartmentForm.controls['postalCode'].invalid"
+             class="input">
+    </div>
+    <div class="field">
+      <label for="city" class="label">Miasto</label>
+      <input id="city" formControlName="city" type="text"
+             [class.border-danger]="apartmentForm.controls['city'].touched && apartmentForm.controls['city'].invalid"
+             class="input">
+    </div>
+  </div>
+  <div class="field">
+    <label for="country" class="label">Kraj</label>
+    <input id="country" formControlName="country" type="text"
+           [class.border-danger]="apartmentForm.controls['country'].touched && apartmentForm.controls['country'].invalid"
+           class="input">
+  </div>
+
+  <h3 class="section-title pt-2">Lokal</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="field">
+      <label for="floor" class="label">Piętro</label>
+      <input id="floor" formControlName="floor" type="number"
+             [class.border-danger]="apartmentForm.controls['floor'].touched && apartmentForm.controls['floor'].invalid"
+             class="input">
+    </div>
+    <div class="field">
+      <label for="m2" class="label">Metraż (m²)</label>
+      <input id="m2" formControlName="m2" type="number" step="0.01"
+             [class.border-danger]="apartmentForm.controls['m2'].touched && apartmentForm.controls['m2'].invalid"
+             class="input">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="ownerId" class="label">Właściciel</label>
+    <select id="ownerId" formControlName="ownerId" class="input">
+      <option [ngValue]="null">Brak właściciela</option>
+      @for (user of users(); track user.id) {
+        <option [ngValue]="user.id">{{ user.name }} {{ user.surname }} ({{ user.email }})</option>
+      }
+    </select>
+  </div>
+
+  <h3 class="section-title pt-2">Zdjęcia i pliki</h3>
+  <div class="space-y-2">
+    <label class="file-drop">
+      <input type="file" multiple class="hidden" (change)="onFileSelected($event)">
+      <span>Kliknij, aby załączyć pliki</span>
+    </label>
+
+    @for (file of selectedFiles(); track $index) {
+      <div class="file-chip">
+        <span class="truncate">{{ file.name }}</span>
+        <button type="button" (click)="removeSelectedFile($index)" class="text-danger hover:underline cursor-pointer shrink-0">Usuń</button>
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" (click)="cancel.emit()" class="btn-secondary px-4">Anuluj</button>
+    <button type="submit" [disabled]="loading() || isLoadingFiles()" class="btn-primary">
+      {{ loading() ? 'Zapisywanie...' : apartment() ? 'Zapisz zmiany' : 'Dodaj nieruchomość' }}
+    </button>
+  </div>
+</form>

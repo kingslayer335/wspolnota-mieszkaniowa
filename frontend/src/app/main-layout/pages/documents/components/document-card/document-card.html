@@ -1,0 +1,7 @@
+<div class="flex items-center justify-between gap-6 px-5 py-4 hover:bg-page cursor-pointer">
+  <div class="min-w-0">
+    <h3 class="font-medium truncate">{{ document().name }}</h3>
+    <p class="text-sm text-muted">{{ document().owner.name }} {{ document().owner.surname }}, {{ document().documentDate | date:'dd.MM.yyyy' }}</p>
+  </div>
+  <span class="badge badge-gray">{{ typeLabels[document().documentType] }}</span>
+</div>

@@ -1,0 +1,84 @@
+@if (errorMessage()) {
+  <p class="alert-error">{{ errorMessage() }}</p>
+}
+
+<!-- ZDJĘCIA -->
+@if (images().length > 0) {
+  <div class="flex gap-2 flex-wrap mb-4">
+    @for (img of images(); track img.id; let i = $index) {
+      <button type="button" (click)="open(i)" class="w-20 h-20 rounded-md border border-line overflow-hidden hover:border-brand cursor-pointer">
+        <img [src]="resolveUrl(img.id)" [alt]="img.fileName" class="w-full h-full object-cover" />
+      </button>
+    }
+  </div>
+}
+
+<!-- PLIKI -->
+@if (documents().length > 0) {
+  <div class="list">
+    @for (doc of documents(); track doc.id) {
+      <div class="px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+        <span class="text-sm font-medium break-all">{{ doc.fileName }}</span>
+        <div class="flex gap-2 shrink-0">
+          @if (isPdf(doc)) {
+            <button type="button" (click)="openPreview(doc)" class="btn-secondary">Podgląd</button>
+          }
+          <button type="button" (click)="download(doc.id, doc.fileName)" class="btn-secondary">Pobierz</button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- PODGLĄD PDF -->
+@if (previewFile(); as file) {
+  <div (click)="closePreview()" class="modal-backdrop z-[70]">
+    <div (click)="$event.stopPropagation()" class="modal max-w-5xl h-[92vh] flex flex-col">
+      <div class="modal-header">
+        <h3 class="modal-title truncate">{{ file.fileName }}</h3>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" (click)="download(file.id, file.fileName)" class="btn-secondary">Pobierz</button>
+          <button type="button" (click)="closePreview()" class="btn-secondary">Zamknij</button>
+        </div>
+      </div>
+      <iframe [src]="previewUrl()" [title]="file.fileName" class="flex-1 w-full bg-page"></iframe>
+    </div>
+  </div>
+}
+
+<!-- POWIĘKSZONE ZDJĘCIE -->
+@if (showGallery()) {
+  <div (click)="close()" class="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center">
+    <div (click)="$event.stopPropagation()" class="flex flex-col items-center gap-5 w-full max-w-5xl px-4 text-white">
+
+      <div class="w-full flex justify-between items-center gap-4 text-sm">
+        <span class="truncate">{{ images()[currentIndex()].fileName }}</span>
+        <div class="flex items-center gap-4 shrink-0">
+          <span>{{ currentIndex() + 1 }} z {{ images().length }}</span>
+          <button type="button" (click)="close()" class="px-3 py-1.5 rounded-md border border-white/30 hover:bg-white/10 cursor-pointer">Zamknij</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 w-full">
+        <button type="button" (click)="prev()" [class.invisible]="images().length <= 1" aria-label="Poprzednie zdjęcie"
+                class="shrink-0 w-10 h-10 rounded-md border border-white/30 hover:bg-white/10 cursor-pointer">←</button>
+        <div class="flex-1 flex justify-center">
+          <img [src]="resolveUrl(images()[currentIndex()].id)" [alt]="images()[currentIndex()].fileName" class="max-h-[75vh] max-w-full object-contain" />
+        </div>
+        <button type="button" (click)="next()" [class.invisible]="images().length <= 1" aria-label="Następne zdjęcie"
+                class="shrink-0 w-10 h-10 rounded-md border border-white/30 hover:bg-white/10 cursor-pointer">→</button>
+      </div>
+
+      @if (images().length > 1) {
+        <div class="flex gap-2 justify-center flex-wrap">
+          @for (img of images(); track img.id; let i = $index) {
+            <button type="button" (click)="currentIndex.set(i)" class="w-12 h-12 rounded overflow-hidden cursor-pointer"
+                    [class.opacity-40]="i !== currentIndex()">
+              <img [src]="resolveUrl(img.id)" [alt]="img.fileName" class="w-full h-full object-cover" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

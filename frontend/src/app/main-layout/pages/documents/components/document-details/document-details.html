@@ -1,0 +1,30 @@
+<div class="modal-header">
+  <h2 class="modal-title break-words min-w-0">{{ document().name }}</h2>
+  <button (click)="close.emit()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+</div>
+
+<div class="modal-body space-y-6">
+  <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div>
+      <dt class="text-sm text-muted">Typ</dt>
+      <dd class="font-medium">{{ typeLabels[document().documentType] }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Data dodania</dt>
+      <dd class="font-medium">{{ document().documentDate | date:'dd.MM.yyyy HH:mm' }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Właściciel</dt>
+      <dd class="font-medium">{{ document().owner.name }} {{ document().owner.surname }}</dd>
+    </div>
+  </dl>
+
+  <app-attachment-gallery [attachments]="document().attachments" />
+
+  @if (isAdmin()) {
+    <div class="flex justify-end gap-3">
+      <button (click)="remove.emit()" class="btn-danger">Usuń</button>
+      <button (click)="edit.emit()" class="btn-secondary">Edytuj</button>
+    </div>
+  }
+</div>

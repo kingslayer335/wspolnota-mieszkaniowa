@@ -1,0 +1,29 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Powiadomienia</h1>
+      <p class="page-subtitle">Nieprzeczytane: {{ notificationService.unreadCount() }}</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button (click)="onlyUnread.set(false)" class="tab" [class.tab-active]="!onlyUnread()">Wszystkie</button>
+    <button (click)="onlyUnread.set(true)" class="tab" [class.tab-active]="onlyUnread()">Nieprzeczytane</button>
+  </div>
+
+  <div class="list">
+    @for (notification of visibleNotifications(); track notification.id) {
+      <div class="flex items-center justify-between gap-4 px-5 py-4" [class.bg-brand-soft]="notification.status === 'SENT'">
+        <button (click)="open(notification)" class="flex-1 text-left cursor-pointer hover:text-brand">
+          <span class="block" [class.font-semibold]="notification.status === 'SENT'">{{ notification.message }}</span>
+          <span class="block text-sm text-muted">{{ notification.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+        </button>
+        @if (notification.status === 'SENT') {
+          <button (click)="markAsRead(notification.id)" class="btn-secondary">Oznacz jako przeczytane</button>
+        }
+      </div>
+    } @empty {
+      <p class="empty">{{ onlyUnread() ? 'Wszystko przeczytane.' : 'Nie masz jeszcze powiadomień.' }}</p>
+    }
+  </div>
+</div>

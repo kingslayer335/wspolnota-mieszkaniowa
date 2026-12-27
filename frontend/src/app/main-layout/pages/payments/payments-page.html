@@ -1,0 +1,91 @@
+<div class="page">
+
+  <!-- HEADER STRONY -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Płatności</h1>
+      <p class="page-subtitle">
+        {{ authService.isAdmin() ? 'Rozliczenia lokatorów' : 'Twoje rozliczenia' }}
+      </p>
+    </div>
+    @if (authService.isAdmin()) {
+      <button
+        (click)="openForm(null)"
+        class="btn-primary">
+        Nowa płatność
+      </button>
+    }
+  </div>
+
+  @if (!showForm()) {
+    @if (errorMessage()) {
+      <div class="alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+      </div>
+    }
+  }
+
+  <div class="tabs">
+    @for (option of filterOptions; track option.value) {
+      <button (click)="selectedStatus.set(option.value)" class="tab" [class.tab-active]="selectedStatus() === option.value">{{ option.label }}</button>
+    }
+    <p class="ml-auto py-1.5 text-muted">Do zapłaty: <span class="font-semibold text-ink">{{ unpaidSum() | number:'1.2-2' }} zł</span></p>
+  </div>
+
+  <div class="list">
+    @for (payment of filteredPayments(); track payment.id) {
+      <app-payment-card
+        class="block"
+        [payment]="payment"
+        [isAdmin]="authService.isAdmin()"
+        (changeStatus)="changeStatus(payment.id, $event)"
+        (pay)="paymentToPay.set(payment)"
+        (edit)="openForm(payment)"
+        (remove)="deletePayment(payment.id)">
+      </app-payment-card>
+    } @empty {
+      <p class="empty">Brak płatności do wyświetlenia.</p>
+    }
+  </div>
+</div>
+
+<!-- MODAL: FORMULARZ -->
+@if (showForm()) {
+  <div class="modal-backdrop z-[60]">
+    <div class="modal max-w-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ selectedPayment() ? 'Edycja płatności #' + selectedPayment()?.id : 'Nowa płatność' }}</h3>
+        <button (click)="closeForm()" class="text-2xl leading-none text-muted hover:text-ink cursor-pointer" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <span>{{ errorMessage() }}</span>
+            <button (click)="errorMessage.set(null)" class="text-xl leading-none cursor-pointer" aria-label="Zamknij komunikat">&times;</button>
+          </div>
+        }
+        <app-payment-form
+          [payment]="selectedPayment()"
+          [loading]="isSubmitting()"
+          [errors]="fieldErrors()"
+          (submitForm)="onFormSubmit($event)"
+          (cancel)="closeForm()">
+        </app-payment-form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: DANE DO PRZELEWU -->
+@if (paymentToPay(); as payment) {
+  <div class="modal-backdrop z-[60]">
+    <div class="modal max-w-md">
+      <app-payment-transfer
+        [payment]="payment"
+        (report)="reportPayment(payment.id)"
+        (close)="paymentToPay.set(null)">
+      </app-payment-transfer>
+    </div>
+  </div>
+}

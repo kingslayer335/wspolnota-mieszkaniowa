@@ -1,0 +1,12 @@
+uploads/
+target/
+node_modules/
+.angular/
+dist/
+.idea/
+.claude/
+.DS_Store
+*.zip
+s.doc
+.env
+git-kopia/

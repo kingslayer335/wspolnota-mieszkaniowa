@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('/fonts/barlow-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('/fonts/barlow-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url('/fonts/barlow-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-semi-condensed-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
+
+/* kolory i czcionki całej aplikacji */
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-plate: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+
+  --color-brand: #1f4391;
+  --color-brand-dark: #17336f;
+  --color-brand-soft: #e8eef9;
+  --color-ink: #18212f;
+  --color-muted: #586476;
+  --color-line: #d9e0ea;
+  --color-page: #f3f6fa;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdeeec;
+  --color-success: #1b6e45;
+  --color-success-soft: #e6f4ec;
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans text-base; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+}
+
+@layer components {
+  /* układ strony */
+  .page { @apply p-4 md:p-8 max-w-6xl mx-auto; }
+  .page-header { @apply flex flex-wrap justify-between items-center gap-4 mb-6; }
+  .page-title { @apply text-3xl font-semibold; }
+  .page-subtitle { @apply text-muted mt-1; }
+  .section-title { @apply text-lg font-semibold; }
+  .panel { @apply bg-white border border-line rounded-lg; }
+  .list { @apply bg-white border border-line rounded-lg divide-y divide-line overflow-hidden; }
+  .empty { @apply py-16 px-4 text-center text-muted; }
+
+  /* przyciski */
+  .btn-primary, .btn-secondary, .btn-danger {
+    @apply inline-flex items-center justify-center rounded-md font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-default;
+  }
+  .btn-primary { @apply px-4 py-2.5 bg-brand text-white hover:bg-brand-dark; }
+  .btn-secondary { @apply px-3 py-1.5 text-sm bg-white border border-line hover:border-brand hover:text-brand; }
+  .btn-danger { @apply px-3 py-1.5 text-sm bg-white border border-line text-danger hover:bg-danger-soft hover:border-danger; }
+
+  /* formularze */
+  .field { @apply flex flex-col gap-1.5; }
+  .label { @apply text-sm font-medium; }
+  .input { @apply w-full px-3 py-2.5 rounded-md border border-line bg-white focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15; }
+  .field-error { @apply text-sm text-danger; }
+  .file-drop { @apply flex items-center justify-center px-4 py-5 rounded-md border border-dashed border-muted/50 text-muted hover:border-brand hover:text-brand cursor-pointer; }
+  .file-chip { @apply flex items-center justify-between gap-3 px-3 py-2 rounded-md bg-page text-sm; }
+
+  /* komunikaty */
+  .alert-error { @apply mb-4 px-4 py-3 rounded-md bg-danger-soft text-danger font-medium flex justify-between items-center gap-4; }
+  .alert-success { @apply mb-4 px-4 py-3 rounded-md bg-success-soft text-success font-medium; }
+
+  /* filtry nad listą */
+  .tabs { @apply flex flex-wrap gap-1 mb-4; }
+  .tab { @apply px-3 py-1.5 rounded-md text-muted hover:text-ink cursor-pointer; }
+  .tab-active { @apply bg-brand-soft text-brand font-medium hover:text-brand; }
+
+  /* statusy */
+  .badge { @apply inline-block px-2 py-0.5 rounded text-sm font-medium whitespace-nowrap; }
+  .badge-blue { @apply bg-brand-soft text-brand; }
+  .badge-green { @apply bg-success-soft text-success; }
+  .badge-red { @apply bg-danger-soft text-danger; }
+  .badge-gray { @apply bg-page text-muted; }
+
+  /* okna */
+  .modal-backdrop { @apply fixed inset-0 flex items-center justify-center bg-ink/50 p-4; }
+  .modal { @apply bg-white rounded-xl shadow-2xl w-full max-h-[92vh] overflow-y-auto; }
+  .modal-header { @apply sticky top-0 z-10 px-6 py-4 bg-white border-b border-line flex justify-between items-center gap-4; }
+  .modal-title { @apply text-xl font-semibold; }
+  .modal-body { @apply p-6; }
+
+  /* menu */
+  .nav-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-md whitespace-nowrap text-muted hover:text-ink hover:bg-page; }
+  .nav-link.active-link { @apply bg-brand-soft text-brand font-medium; }
+  .nav-link svg { @apply w-5 h-5 shrink-0; }
+
+  /* tabliczka adresowa jak na budynku */
+  .plate { @apply flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-brand text-white font-plate font-semibold shadow-[inset_0_0_0_3px_var(--color-brand),inset_0_0_0_4px_rgb(255_255_255/0.75)]; }
+  .plate-street { @apply text-xl leading-tight min-w-0 break-words; }
+  .plate-number { @apply text-4xl leading-none shrink-0; }
+}

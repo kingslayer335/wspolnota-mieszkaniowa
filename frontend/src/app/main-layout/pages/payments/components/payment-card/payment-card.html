@@ -1,0 +1,41 @@
+<div class="px-5 py-4">
+  <div class="flex justify-between items-start gap-6">
+    <div class="min-w-0">
+      <h3 class="font-medium">{{ payment().name }}</h3>
+      <p class="text-sm text-muted">
+        {{ payment().apartment.street }} {{ payment().apartment.houseNumber }}{{ payment().apartment.apartmentNumber ? '/' + payment().apartment.apartmentNumber : '' }}, {{ payment().apartment.city }}
+      </p>
+      @if (isAdmin()) {
+        <p class="text-sm text-muted">{{ payment().payer.name }} {{ payment().payer.surname }}</p>
+      }
+    </div>
+    <div class="text-right shrink-0">
+      <p class="text-xl font-semibold tabular-nums">{{ payment().amount | number:'1.2-2' }} zł</p>
+      <span class="badge" [class]="getStatusClass(payment().status)">{{ statusLabels[payment().status] }}</span>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap justify-between items-center gap-3 mt-3">
+    <p class="text-sm" [class]="isOverdue() ? 'text-danger font-medium' : 'text-muted'">
+      {{ typeLabels[payment().type] }}, termin {{ payment().dueDate | date:'dd.MM.yyyy' }}
+    </p>
+
+    <div class="flex flex-wrap gap-2">
+      @if (isAdmin()) {
+        @if (payment().status === 'NOT_PAID' || payment().status === 'PENDING') {
+          <button (click)="changeStatus.emit('PAID')" class="btn-secondary">Potwierdź wpłatę</button>
+        }
+        @if (payment().status === 'PENDING') {
+          <button (click)="changeStatus.emit('NOT_PAID')" class="btn-secondary">Odrzuć</button>
+        }
+        @if (payment().status === 'PAID') {
+          <button (click)="changeStatus.emit('REFUNDED')" class="btn-secondary">Zwrot</button>
+        }
+        <button (click)="edit.emit()" class="btn-secondary">Edytuj</button>
+        <button (click)="remove.emit()" class="btn-danger">Usuń</button>
+      } @else if (payment().status === 'NOT_PAID') {
+        <button (click)="pay.emit()" class="btn-primary">Zapłać</button>
+      }
+    </div>
+  </div>
+</div>

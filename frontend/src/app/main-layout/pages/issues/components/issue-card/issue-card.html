@@ -1,0 +1,9 @@
+<div class="flex items-center justify-between gap-6 px-5 py-4 hover:bg-page cursor-pointer">
+  <div class="min-w-0">
+    <h3 class="font-medium truncate">{{ issue().title }}</h3>
+    <p class="text-sm text-muted">
+      {{ categoryLabels[issue().category] }}, {{ issue().sender.name }} {{ issue().sender.surname }}, {{ issue().issueDate | date:'dd.MM.yyyy HH:mm' }}
+    </p>
+  </div>
+  <span class="badge" [class]="getStatusClass(issue().status)">{{ statusLabels[issue().status] }}</span>
+</div>
