@@ -6,7 +6,7 @@ Aplikacja webowa do zarządzania wspólnotą mieszkaniową. Obejmuje ewidencję 
 
 **Mieszkania.** Administrator dodaje i edytuje lokale, przypisuje im właścicieli i dołącza zdjęcia. Mieszkaniec ma wgląd w swoje mieszkania.
 
-**Zgłoszenia.** Mieszkaniec zgłasza sprawę dotyczącą mieszkania, płatności, dokumentu lub innego tematu i może dodać załączniki. Korespondencja z administratorem odbywa się w ramach zgłoszenia, które przechodzi przez statusy: nowe, w realizacji, zamknięte.
+**Zgłoszenia.** Mieszkaniec zgłasza sprawę dotyczącą mieszkania, płatności, dokumentu lub innego tematu i może dodać załączniki. Korespondencja z administratorem odbywa się w ramach zgłoszenia, które przechodzi przez statusy: nowe, w realizacji, zamknięte. Administrator może też wysłać ogłoszenie do wszystkich mieszkańców.
 
 **Płatności.** Administrator wystawia opłatę z kwotą, terminem i danymi do przelewu. Mieszkaniec zgłasza wykonanie przelewu, a administrator potwierdza wpłatę. Aplikacja nie jest zintegrowana z bankiem ani operatorem płatności.
 
