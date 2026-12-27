@@ -32,7 +32,7 @@ Aplikacja webowa do zarządzania wspólnotą mieszkaniową. Obejmuje ewidencję 
 
 Frontend jest aplikacją typu SPA, która komunikuje się z backendem przez REST API. Backend ma budowę warstwową: kontrolery przyjmują żądania, serwisy realizują logikę biznesową, a repozytoria odpowiadają za dostęp do bazy. Encje nie są zwracane bezpośrednio, tylko mapowane na obiekty DTO.
 
-Uprawnienia są sprawdzane na dwóch poziomach: według roli na endpointach oraz według właściciela zasobu w serwisach. Powiadomienia na żywo są przesyłane przez Server-Sent Events. Załączniki są przechowywane na dysku serwera, a w bazie zapisywane są ich metadane.
+Uprawnienia są sprawdzane na dwóch poziomach: według roli na endpointach oraz według właściciela zasobu w serwisach. Powiadomienia na żywo są przesyłane przez Server-Sent Events. Załączniki są przechowywane w bazie danych, a ich zawartość jest pobierana dopiero przy otwarciu pliku.
 
 ## Struktura repozytorium
 

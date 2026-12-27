@@ -10,20 +10,16 @@ import org.example.commonwealth.exception.ResourceNotFoundException;
 import org.example.commonwealth.exception.UnauthorizedException;
 import org.example.commonwealth.repository.AttachmentRepository;
 import org.example.commonwealth.service.auth.SecurityService;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -32,9 +28,6 @@ public class AttachmentService {
     private final AttachmentRepository attachmentRepository;
     private final UserService userService;
     private final SecurityService securityService;
-
-    @Value("${app.upload.dir}")
-    private String uploadDir;
 
     @Transactional
     public void attachFile(Attachable target, MultipartFile file) {
@@ -46,42 +39,33 @@ public class AttachmentService {
     }
 
     public void attachFile(Attachable target, String originalName, String contentType, byte[] content) {
-        try {
-            String fileName = UUID.randomUUID() + "_" + originalName;
-            Path copyLocation = Paths.get(uploadDir).resolve(fileName);
-            Files.createDirectories(copyLocation.getParent());
-            Files.write(copyLocation, content);
-            double sizeInMB = Math.round((double) content.length / (1024 * 1024) * 100.0) / 100.0;
+        double sizeInMB = Math.round((double) content.length / (1024 * 1024) * 100.0) / 100.0;
 
-            Attachment attachment = Attachment.builder()
-                    .fileName(originalName)
-                    .fileType(contentType)
-                    .filePath(copyLocation.toString())
-                    .fileSize(sizeInMB)
-                    .build();
+        Attachment attachment = Attachment.builder()
+                .fileName(originalName)
+                .fileType(contentType)
+                .content(new AttachmentContent(content))
+                .fileSize(sizeInMB)
+                .build();
 
-            target.addAttachment(attachment);
-        } catch (IOException e) {
-            throw new FileStorageException(e);
-        }
+        target.addAttachment(attachment);
     }
 
     // fetchery
 
+    @Transactional
     public Resource downloadFile(Long attachmentId, String email) {
         Attachment attachment = findById(attachmentId);
         validateAccess(userService.findUserByEmail(email), attachmentId);
-        try {
-            Path file = Paths.get(attachment.getFilePath());
-            Resource resource = new UrlResource(file.toUri());
-            if (resource.exists() || resource.isReadable()) {
-                return resource;
-            } else {
-                throw new ResourceNotFoundException("attachment.file_not_exists");
-            }
-        } catch (MalformedURLException e) {
-            throw new RuntimeException("attachment.download_failed", e);
+        if (attachment.getContent() == null) {
+            return readFromDisk(attachment);
         }
+        return new ByteArrayResource(attachment.getContent().getData()) {
+            @Override
+            public String getFilename() {
+                return attachment.getFileName();
+            }
+        };
     }
 
     // walidacje
@@ -95,6 +79,14 @@ public class AttachmentService {
 
     // helpery
 
+    private Resource readFromDisk(Attachment attachment) {
+        Resource resource = new FileSystemResource(attachment.getFilePath());
+        if (!resource.exists()) {
+            throw new ResourceNotFoundException("attachment.file_not_exists");
+        }
+        return resource;
+    }
+
     @Transactional
     public void handleAttachments(Attachable target, List<MultipartFile> files) {
         if (target.getAttachments() != null && !target.getAttachments().isEmpty()) {
@@ -102,7 +94,9 @@ public class AttachmentService {
             while (iterator.hasNext()) {
                 Attachment attachment = iterator.next();
                 try {
-                    Files.deleteIfExists(Paths.get(attachment.getFilePath()));
+                    if (attachment.getFilePath() != null) {
+                        Files.deleteIfExists(Paths.get(attachment.getFilePath()));
+                    }
                     attachmentRepository.delete(attachment);
                     iterator.remove();
                 } catch (IOException e) {

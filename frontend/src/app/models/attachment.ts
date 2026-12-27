@@ -4,6 +4,5 @@ export interface AttachmentResponse {
   fileSize: number;
   fileName: string;
   fileType: string;
-  filePath: string;
   uploadDate: string;
 }

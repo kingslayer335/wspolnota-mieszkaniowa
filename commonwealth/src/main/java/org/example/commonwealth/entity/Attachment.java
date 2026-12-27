@@ -20,7 +20,11 @@ public class Attachment {
     @Column(nullable = false)
     private String fileType;
 
-    @Column(nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "content_id")
+    private AttachmentContent content;
+
+    // tylko starsze załączniki, które leżą jeszcze na dysku
     private String filePath;
 
     @Column(nullable = false)
