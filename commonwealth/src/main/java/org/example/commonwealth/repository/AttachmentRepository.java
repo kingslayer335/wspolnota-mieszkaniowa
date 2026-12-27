@@ -16,7 +16,7 @@ public interface AttachmentRepository extends JpaRepository<Attachment, Long> {
         EXISTS (SELECT ap.id FROM Apartment ap JOIN ap.attachments x WHERE x.id = a.id AND ap.owner.id = :userId)
         OR EXISTS (SELECT d.id FROM Document d JOIN d.attachments x WHERE x.id = a.id AND d.owner.id = :userId)
         OR EXISTS (SELECT i.id FROM Issue i JOIN i.attachments x WHERE x.id = a.id
-                   AND (i.sender.id = :userId OR i.recipient.id = :userId))
+                   AND (i.sender.id = :userId OR i.recipient.id = :userId OR i.category = ANNOUNCEMENT))
         OR EXISTS (SELECT r.id FROM IssueReply r JOIN r.attachments x WHERE x.id = a.id
                    AND (r.issue.sender.id = :userId OR r.issue.recipient.id = :userId))
     )

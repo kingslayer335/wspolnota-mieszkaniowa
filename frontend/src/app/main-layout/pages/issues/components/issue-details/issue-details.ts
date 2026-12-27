@@ -16,6 +16,8 @@ export class IssueDetails {
   // Signal Input (Wymagany)
   data = input.required<IssueDetailsResponse>();
 
+  isAnnouncement = computed(() => this.data().issue.category === 'ANNOUNCEMENT');
+
   errorMessage = input<string | null>(null);
 
   // New Output API

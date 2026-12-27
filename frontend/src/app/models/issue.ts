@@ -2,14 +2,15 @@ import {UserSummaryResponse} from '@models/user';
 import {AttachmentResponse} from '@models/attachment';
 
 export type IssueStatus = 'NEW' | 'IN_PROGRESS' | 'CLOSED';
-export type IssueCategory = 'APARTMENT' | 'DOCUMENT' | 'PAYMENT' | 'OTHER';
+export type IssueCategory = 'APARTMENT' | 'DOCUMENT' | 'PAYMENT' | 'OTHER' | 'ANNOUNCEMENT';
 export type IssueStatusFilter = IssueStatus | 'ALL';
 
 export const ISSUE_CATEGORY_LABELS: Record<IssueCategory, string> = {
   APARTMENT: 'Mieszkanie',
   DOCUMENT: 'Dokumenty',
   PAYMENT: 'Płatności',
-  OTHER: 'Inne'
+  OTHER: 'Inne',
+  ANNOUNCEMENT: 'Ogłoszenie'
 };
 
 export const ISSUE_STATUS_LABELS: Record<IssueStatus, string> = {

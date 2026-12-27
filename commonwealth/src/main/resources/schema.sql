@@ -1,5 +1,6 @@
--- ddl-auto: update nie rozszerza checka po dodaniu nowych typów powiadomień
+-- ddl-auto: update nie rozszerza checka po dodaniu nowych typów powiadomień i kategorii zgłoszeń
 ALTER TABLE IF EXISTS notifications DROP CONSTRAINT IF EXISTS notifications_notification_type_check;
+ALTER TABLE IF EXISTS issues DROP CONSTRAINT IF EXISTS issues_category_check;
 
 -- płatności są tylko przelewem, stara wymagana kolumna blokowałaby zapis
 ALTER TABLE IF EXISTS payments DROP COLUMN IF EXISTS method;
